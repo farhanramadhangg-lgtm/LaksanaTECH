@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Surat Jalan</title>
+    <!-- prettier-ignore -->
+    <style>
+        @page {
+            size: A4;
+            margin: {{marginTop}}mm {{marginRight}}mm {{marginBottom}}mm {{marginLeft}}mm;
+        }
+        * { box-sizing: border-box; }
+        body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; margin: 0; padding: 0; color: #333; font-size: 13px; width: 210mm; min-height: 297mm; }
+        .active-select { outline: 2px dashed {{themeColor}}; outline-offset: 4px; cursor: move; z-index: 999; }
+        .page { width: 100%; padding: 15mm; }
+        .header { display: flex; flex-direction: column; border-bottom: 3px solid {{themeColor}}; padding-bottom: 15px; margin-bottom: 20px; }
+        .company-name { width: 100%; text-align: {{companyNameAlign}}; margin-bottom: 8px; }
+        .company-name h2 { margin: 0; color: {{themeColor}}; font-size: 22px; }
+        .company-info { width: 100%; text-align: {{companyInfoAlign}}; font-size: 12px; color: #555; }
+        .doc-title { text-align: center; margin: 25px 0; }
+        .doc-title h2 { color: {{themeColor}}; border-bottom: 2px solid {{themeColor}}; display: inline-block; padding-bottom: 5px; font-size: 18px; }
+        .meta-row { display: flex; justify-content: space-between; margin-bottom: 25px; }
+        .client-info { font-size: 13px; }
+        .client-info .label { font-weight: bold; margin-bottom: 4px; }
+        table.items { width: 100%; border-collapse: collapse; margin-bottom: 25px; }
+        table.items th, table.items td { padding: 10px 12px; border: 1px solid #ddd; }
+        table.items th { background-color: {{themeColor}}; color: {{themeTextColor}}; font-size: 12px; }
+        strong, b, .label { color: {{themeColor}}; }
+        table.items td { font-size: 12px; }
+        .text-right { text-align: right; }
+        .text-center { text-align: center; }
+        .note { color: #666; font-size: 0.9em; font-style: italic; margin-top: 20px; }
+        .footer { margin-top: 50px; width: 100%; page-break-inside: avoid; break-inside: avoid; }
+        .footer-table { width: 100%; table-layout: fixed; border-collapse: collapse; }
+        .footer-table td { width: 50%; padding: 0; vertical-align: top; }
+        .signature { display: inline-block; }
+        .sig-left { text-align: left; }
+        .sig-right { text-align: right; }
+        .signature p { margin: 0 0 8px 0; color: #333; font-size: 13px; }
+        .sig-line-wrap { display: inline-block; width: 140px; }
+        .signature .line { border-top: 1px solid #333; padding-top: 5px; margin-top: 8px; text-align: center; font-size: 12px; }
+        .signature .stamp-area { min-height: 90px; width: 140px; display: flex; align-items: center; justify-content: center; position: relative; margin: 8px 0; }
+        .sig-right .stamp-area { margin-left: auto; }
+        .signature .stamp-area img.sig { display: block; margin: 0 auto; max-width: 160px; max-height: 90px; position: relative; z-index: 1; }
+        .signature .stamp-area img.stamp { position: absolute; bottom: -10px; left: 50%; transform: translateX(-50%); max-width: 130px; max-height: 75px; opacity: 0.85; z-index: 10; mix-blend-mode: multiply; }
+    </style>
+</head>
+
+<body>
+    <div class="page">
+        <div class="header" {{#titleInHeader}}style="flex-direction: row; flex-wrap: wrap;" {{/titleInHeader}}>
+            <div style="flex: 1;">
+                {{#useKop}}
+                {{#useLogo}}<img src="{{logoBase64}}" alt="Logo" style="max-height:78px; max-width:220px; margin-bottom:8px; display:block; {{#logoCenter}}margin-left:auto;margin-right:auto;{{/logoCenter}}{{#logoRight}}margin-left:auto;{{/logoRight}}">{{/useLogo}}
+                <div class="company-name">
+                    <h2>{{companyName}}</h2>
+                </div>
+                <div class="company-info">
+                    {{companyAddress}}
+                    {{#companyEmail}}<br>Email: {{companyEmail}}{{/companyEmail}}
+                    {{#companyPhone}}<br>Telp: {{companyPhone}}{{/companyPhone}}
+                </div>
+                {{/useKop}}
+            </div>
+            {{#titleInHeader}}
+            <div class="doc-title" style="flex: 1; text-align: {{titleAlign}}; margin: 0; align-self: flex-start;">
+                <h2 style="font-size: {{titleFontSize}}px; margin:0; border: none; display: block;">SURAT JALAN</h2>
+            </div>
+            {{/titleInHeader}}
+        </div>
+
+        {{#titleBelowHeader}}
+        <div class="doc-title" style="text-align: {{titleAlign}};">
+            <h2 style="font-size: {{titleFontSize}}px; margin:0 0 25px 0;">SURAT JALAN</h2>
+        </div>
+        {{/titleBelowHeader}}
+
+        <div class="meta-row">
+            <div class="client-info">
+                <div class="label">Kepada Yth:</div>
+                {{#hasClientCompany}}<strong>{{clientCompany}}</strong><br>{{/hasClientCompany}}
+                {{#hasClientCompany}}{{#clientAddress}}{{{clientAddress}}}<br>{{/clientAddress}}{{/hasClientCompany}}
+                {{#hasClientCompany}}{{#clientPhone}}{{clientPhone}}<br>{{/clientPhone}}{{/hasClientCompany}}
+                {{#hasClientCompany}}<br>UP : {{upPrefix}}. {{clientName}}{{/hasClientCompany}}
+                {{^hasClientCompany}}UP : {{upPrefix}}. <strong>{{clientName}}</strong>{{/hasClientCompany}}
+                {{^hasClientCompany}}{{#clientPhone}}<br>{{clientPhone}}{{/clientPhone}}{{/hasClientCompany}}
+                {{#hasProjectName}}<br>Proyek : <strong>{{projectName}}</strong>{{/hasProjectName}}
+            </div>
+            <div style="text-align: right;">
+                <div style="margin-bottom: 4px;"><strong>Nomor :</strong> {{docNumber}}</div>
+                <div style="margin-bottom: 4px;"><strong>Tanggal:</strong> {{date}}</div>
+                {{#hasPoRef}}<div><strong>PO Ref:</strong> {{poRef}}</div>{{/hasPoRef}}
+            </div>
+        </div>
+
+        <p>Dengan ini kami kirimkan barang-barang tersebut di bawah ini:</p>
+
+        <table class="items">
+            <thead>
+                <tr>
+                    <th class="text-center" style="width:40px;">No</th>
+                    <th>Deskripsi Barang</th>
+                    <th class="text-center" style="width:80px;">Qty</th>
+                    <th class="text-center" style="width:60px;">Satuan</th>
+                    <th>Keterangan</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{#items}}
+                <tr>
+                    <td class="text-center">{{rowNumber}}</td>
+                    <td>
+                        <span style="font-weight:bold;">{{name}}</span>
+                        {{#hasDescription}}<div style="font-weight:normal; font-size:calc(1em - 2pt); color:#444; margin-top:2px;">{{{description}}}</div>{{/hasDescription}}
+                    </td>
+                    <td class="text-center">{{quantity}}</td>
+                    <td class="text-center">{{unit}}</td>
+                    <td><br><br></td>
+                </tr>
+                {{/items}}
+            </tbody>
+        </table>
+
+        <p class="note">Mohon diperiksa dan ditandatangani sebagai bukti penerimaan barang,
+            <br> bahwa barang sudah diterima dan dalam keadaan baik. <br>
+        </p>
+
+        <div class="footer">
+            <table class="footer-table">
+                <tr>
+                    <td>
+                        <div class="signature sig-left">
+                            <p>Penerima,</p>
+                            <div class="stamp-area"></div>
+                            <div class="sig-line-wrap">
+                                <div class="line">(..............)</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td style="text-align: right;">
+                        <div class="signature sig-right">
+                            <p>Pengirim,</p>
+                            <div class="stamp-area">
+                                {{#hasSignature}}
+                                <img src="{{signatureBase64}}" class="sig" alt="TTD" style="{{sigStyle}}">
+                                {{/hasSignature}}
+                                {{#hasStamp}}
+                                <img src="{{stampBase64}}" class="stamp" alt="Cap" style="{{stampStyle}}">
+                                {{/hasStamp}}
+                            </div>
+                            <div class="sig-line-wrap">
+                                <div class="line"><strong>{{signerName}}</strong></div>
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+            </table>
+        </div>
+    </div>
+    {{#editMode}}
+    <script src="https://cdn.jsdelivr.net/npm/interactjs/dist/interact.min.js"></script>
+    <script>
+        const stampCfg = {{{ stampCfgJson }}};
+        const sigCfg = {{{ sigCfgJson }}};
+        function initTarget(el, cfg) { if (!el) return; el.setAttribute('data-x', cfg.x || 0); el.setAttribute('data-y', cfg.y || 0); el.setAttribute('data-scale', cfg.scale || 1); el.setAttribute('data-rotation', cfg.rotation || 0); el.setAttribute('data-opacity', cfg.opacity !== undefined ? cfg.opacity : 1); }
+        initTarget(document.querySelector('.stamp'), stampCfg);
+        initTarget(document.querySelector('.sig'), sigCfg);
+        interact('.stamp, .sig').draggable({ listeners: { start(event) { document.querySelectorAll('.stamp, .sig').forEach(el => el.classList.remove('active-select')); event.target.classList.add('active-select'); const targetType = event.target.classList.contains('stamp') ? 'stamp' : 'sig'; if (window.FlutterBridge) { window.FlutterBridge.postMessage(JSON.stringify({ action: 'select', target: targetType })); } }, move(event) { const target = event.target; const scaleFactor = (window.innerWidth && window.screen.width) ? (window.innerWidth / window.screen.width) : 1; const x = (parseFloat(target.getAttribute('data-x')) || 0) + (event.dx * scaleFactor); const y = (parseFloat(target.getAttribute('data-y')) || 0) + (event.dy * scaleFactor); const s = parseFloat(target.getAttribute('data-scale')) || 1; const r = parseFloat(target.getAttribute('data-rotation')) || 0; const o = parseFloat(target.getAttribute('data-opacity')) || 1; target.style.transform = `translate(${x}px, ${y}px) scale(${s}) rotate(${r}deg)`; target.style.opacity = o; target.setAttribute('data-x', x); target.setAttribute('data-y', y); }, end(event) { const target = event.target; const type = target.classList.contains('stamp') ? 'stamp' : 'sig'; const x = parseFloat(target.getAttribute('data-x')) || 0; const y = parseFloat(target.getAttribute('data-y')) || 0; if (window.FlutterBridge) { window.FlutterBridge.postMessage(JSON.stringify({ action: 'updatePos', target: type, x: x, y: y })); } } } }).on('tap', function (event) { document.querySelectorAll('.stamp, .sig').forEach(el => el.classList.remove('active-select')); event.currentTarget.classList.add('active-select'); const targetType = event.currentTarget.classList.contains('stamp') ? 'stamp' : 'sig'; if (window.FlutterBridge) { window.FlutterBridge.postMessage(JSON.stringify({ action: 'select', target: targetType })); } event.preventDefault(); });
+        window.updateVisual = function (type, param, value) { const target = document.querySelector('.' + type); if (!target) return; document.querySelectorAll('.stamp, .sig').forEach(el => el.classList.remove('active-select')); target.classList.add('active-select'); target.setAttribute('data-' + param, value); const x = parseFloat(target.getAttribute('data-x')) || 0; const y = parseFloat(target.getAttribute('data-y')) || 0; const s = parseFloat(target.getAttribute('data-scale')) || 1; const r = parseFloat(target.getAttribute('data-rotation')) || 0; const o = parseFloat(target.getAttribute('data-opacity')) || 1; target.style.transform = `translate(${x}px, ${y}px) scale(${s}) rotate(${r}deg)`; target.style.opacity = o; };
+    </script>
+    {{/editMode}}
+</body>
+
+</html>

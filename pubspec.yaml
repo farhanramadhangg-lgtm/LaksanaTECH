@@ -1,0 +1,50 @@
+name: laksana_teknik
+description: "Aplikasi pembuat dokumen bisnis (Invoice, Penawaran, Surat Jalan) - PT Laksana Teknik."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.2.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.6
+
+  # Persistensi data perusahaan & dokumen
+  shared_preferences: ^2.2.2
+
+  # Render PDF native, print & share
+  printing: ^5.11.1
+  pdf: ^3.10.7
+  vector_math: ^2.1.4
+
+  # Template dokumen (Mustache)
+  mustache_template: ^2.0.0
+
+  # Format tanggal & angka Indonesia
+  intl: ^0.19.0
+
+  # Ambil gambar tanda tangan / stempel
+  image_picker: ^1.0.7
+
+  # Preview interaktif + drag tanda tangan/stempel
+  webview_flutter: ^4.7.0
+  path_provider: ^2.1.2
+
+  # Pemilih warna tema dokumen
+  flutter_colorpicker: ^1.0.3
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/images/logo.png
+    - assets/templates/invoice.html
+    - assets/templates/quote.html
+    - assets/templates/delivery.html
+    - assets/js/interact.min.js

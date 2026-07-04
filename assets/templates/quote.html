@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Surat Penawaran</title>
+    <!-- prettier-ignore -->
+    <style>
+        @page {
+            size: A4;
+            margin: {{marginTop}}mm {{marginRight}}mm {{marginBottom}}mm {{marginLeft}}mm;
+        }
+        * { box-sizing: border-box; }
+        body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; margin: 0; padding: 0; color: #333; font-size: 13px; width: 210mm; min-height: 297mm; }
+        .active-select { outline: 2px dashed {{themeColor}}; outline-offset: 4px; cursor: move; z-index: 999; }
+        .page { width: 100%; padding: 15mm; }
+        .header { display: flex; flex-direction: column; border-bottom: 3px solid {{themeColor}}; padding-bottom: 15px; margin-bottom: 20px; }
+        .company-name { width: 100%; text-align: {{companyNameAlign}}; margin-bottom: 8px; }
+        .company-name h2 { margin: 0; color: {{themeColor}}; font-size: 22px; }
+        .company-info { width: 100%; text-align: {{companyInfoAlign}}; font-size: 12px; color: #555; }
+        .doc-title { text-align: center; margin: 25px 0; }
+        .doc-title h2 { color: {{themeColor}}; border-bottom: 2px solid {{themeColor}}; display: inline-block; padding-bottom: 5px; font-size: 18px; }
+        .meta-row { display: flex; justify-content: space-between; margin-bottom: 25px; }
+        .client-info { font-size: 13px; }
+        .client-info .label { font-weight: bold; margin-bottom: 4px; }
+        .intro { margin-bottom: 20px; line-height: 1.5; }
+        table.items { width: 100%; border-collapse: collapse; margin-bottom: 25px; }
+        table.items th, table.items td { padding: 10px 12px; border: 1px solid #ddd; }
+        table.items th { background-color: {{themeColor}}; color: {{themeTextColor}}; font-size: 12px; }
+        table.items td { font-size: 12px; }
+        .text-right { text-align: right; }
+        .text-center { text-align: center; }
+        .totals-wrapper { display: flex; justify-content: flex-end; margin-bottom: 25px; }
+        .totals { width: 300px; }
+        .totals table { width: 100%; border-collapse: collapse; }
+        .totals table td { padding: 8px 12px; font-size: 13px; }
+        .totals table tr { background: #f8f9fa; }
+        .totals table tr.grand-total { background: {{themeColor}}; color: {{themeTextColor}}; font-weight: bold; font-size: 14px; }
+        .totals table tr.grand-total strong, .totals table tr.grand-total b { color: {{themeTextColor}}; }
+        .terms { margin-top: 10px; padding: 0; }
+        .terms h4 { margin: 0 0 6px 0; font-size: 13px; color: {{themeColor}}; }
+        strong, b, .label { color: {{themeColor}}; }
+        .terms ul { margin: 0; padding-left: 18px; font-size: 12px; color: #000; }
+        .terms ul li { margin-bottom: 2px; }
+        .bank-info { margin-top: 20px; padding: 12px; background: #f8f9fa; border-radius: 5px; }
+        .bank-info p { margin: 4px 0; font-size: 12px; }
+        .footer { margin-top: 40px; clear: both; page-break-inside: avoid; break-inside: avoid; }
+        .signature-block { width: 250px; float: right; text-align: center; page-break-inside: avoid; break-inside: avoid; }
+        .signature-block .stamp-area { position: relative; min-height: 80px; margin: 10px 0; }
+        .signature-block .stamp-area img.sig { display: block; margin: 0 auto; max-width: 200px; max-height: 100px; position: relative; z-index: 1; }
+        .signature-block .stamp-area img.stamp { position: absolute; bottom: -10px; left: 50%; transform: translateX(-50%); max-width: 150px; max-height: 80px; opacity: 0.85; z-index: 10; mix-blend-mode: multiply; }
+        .signature-block .line { border-top: 1px solid #333; margin-top: 10px; padding-top: 5px; }
+    </style>
+
+</head>
+
+<body>
+    <div class="page">
+        <div class="header" {{#titleInHeader}}style="flex-direction: row; flex-wrap: wrap;" {{/titleInHeader}}>
+            <div style="flex: 1;">
+                {{#useKop}}
+                {{#useLogo}}<img src="{{logoBase64}}" alt="Logo" style="max-height:78px; max-width:220px; margin-bottom:8px; display:block; {{#logoCenter}}margin-left:auto;margin-right:auto;{{/logoCenter}}{{#logoRight}}margin-left:auto;{{/logoRight}}">{{/useLogo}}
+                <div class="company-name">
+                    <h2>{{companyName}}</h2>
+                </div>
+                <div class="company-info">
+                    {{companyAddress}}
+                    {{#companyEmail}}<br>Email: {{companyEmail}}{{/companyEmail}}
+                    {{#companyPhone}}<br>Telp: {{companyPhone}}{{/companyPhone}}
+                </div>
+                {{/useKop}}
+            </div>
+            {{#titleInHeader}}
+            <div class="doc-title" style="flex: 1; text-align: {{titleAlign}}; margin: 0; align-self: flex-start;">
+                <h2 style="font-size: {{titleFontSize}}px; margin:0; border: none; display: block; line-height: 1.1;">
+                    QUOTATION</h2>
+                <div style="display:block; font-size: calc({{titleFontSize}}px * 0.55); font-weight:normal; color:{{themeColor}}; letter-spacing:0.3em; text-align:{{titleAlign}}; margin-top:2px;">PENAWARAN</div>
+                {{#hasDocSubtitle}}
+                <div style="font-size: 14px; margin-top: 0px; color: {{themeColor}};">{{{docSubtitle}}}</div>
+                {{/hasDocSubtitle}}
+            </div>
+            {{/titleInHeader}}
+        </div>
+
+        {{#titleBelowHeader}}
+        <div class="doc-title" style="text-align: {{titleAlign}};">
+            <h2 style="font-size: {{titleFontSize}}px; margin:0 0 4px 0;">QUOTATION</h2>
+            <div style="display:block; font-size: calc({{titleFontSize}}px * 0.55); font-weight:normal; color:{{themeColor}}; letter-spacing:0.3em; text-align:{{titleAlign}}; margin-bottom:21px;">PENAWARAN</div>
+            {{#hasDocSubtitle}}
+            <div style="font-size: 14px; margin-top: 2px; color: {{themeColor}};">{{{docSubtitle}}}</div>
+            {{/hasDocSubtitle}}
+        </div>
+        {{/titleBelowHeader}}
+
+        <div class="meta-row">
+            <div class="client-info">
+                <div class="label">Kepada Yth:</div>
+                {{#hasClientCompany}}<strong>{{clientCompany}}</strong><br>{{/hasClientCompany}}
+                {{#hasClientCompany}}{{#clientAddress}}{{{clientAddress}}}<br>{{/clientAddress}}{{/hasClientCompany}}
+                {{#hasClientCompany}}{{#clientPhone}}{{clientPhone}}<br>{{/clientPhone}}{{/hasClientCompany}}
+                {{#hasClientCompany}}<br>UP : {{upPrefix}}. {{clientName}}{{/hasClientCompany}}
+                {{^hasClientCompany}}UP : {{upPrefix}}. <strong>{{clientName}}</strong>{{/hasClientCompany}}
+                {{^hasClientCompany}}{{#clientPhone}}<br>{{clientPhone}}{{/clientPhone}}{{/hasClientCompany}}
+                {{#hasProjectName}}<br>Proyek : <strong>{{projectName}}</strong>{{/hasProjectName}}
+            </div>
+            <div style="text-align: right;">
+                <div style="margin-bottom: 4px;"><strong>Nomor :</strong> {{docNumber}}</div>
+                <div style="margin-bottom: 4px;"><strong>Tanggal:</strong> {{date}}</div>
+                {{#hasPoRef}}<div><strong>PO Ref:</strong> {{poRef}}</div>{{/hasPoRef}}
+            </div>
+        </div>
+
+        <p class="intro">Dengan hormat,<br>Bersama ini kami sampaikan penawaran harga untuk pekerjaan/pengadaan barang
+            sebagai berikut:</p>
+
+        <table class="items">
+            <thead>
+                <tr>
+                    <th class="text-center" style="width:40px;">No</th>
+                    <th class="text-center">Deskripsi Barang</th>
+                    <th class="text-center" style="width:60px;">Qty</th>
+                    <th class="text-center" style="width:60px;">Satuan</th>
+                    <th class="text-center" style="width:130px;">Harga Satuan</th>
+                    {{#hasAnyDiscount}}<th class="text-center" style="width:70px;">Diskon</th>{{/hasAnyDiscount}}
+                    <th class="text-center" style="width:130px;">Jumlah</th>
+                </tr>
+            </thead>
+            <tbody>
+            {{#items}}
+                <tr>
+                    <td class="text-center">{{rowNumber}}</td>
+                    <td>
+                        <span style="font-weight:bold;">{{name}}</span>
+                        {{#hasDescription}}<div style="font-weight:normal; font-size:calc(1em - 2pt); color:#444; margin-top:2px;">{{{description}}}</div>{{/hasDescription}}
+                    </td>
+                    <td class="text-center">{{quantity}}</td>
+                    <td class="text-center">{{unit}}</td>
+                    <td class="text-right">Rp {{priceBeforeDiscount}}</td>
+                    {{#showDiscountColumn}}<td class="text-center">{{discount}}%</td>{{/showDiscountColumn}}
+                    <td class="text-right">Rp {{total}}</td>
+                </tr>
+                {{/items}}
+                <!-- Subtotal row inside items table -->
+                <tr>
+                    <td {{#hasAnyDiscount}}colspan="6"{{/hasAnyDiscount}}{{^hasAnyDiscount}}colspan="5"{{/hasAnyDiscount}} style="text-align:right; font-weight:bold; border-top:2px solid #ddd;"><strong>SUBTOTAL :</strong></td>
+                    <td class="text-right" style="border-top:2px solid #ddd; font-weight:bold;">Rp {{subtotal}}</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="totals-wrapper">
+            <div class="totals">
+                <table>
+                    {{#hasGlobalDiscount}}
+                    <tr>
+                        <td><strong>Diskon :</strong></td>
+                        <td class="text-right">- Rp {{globalDiscountAmount}}</td>
+                    </tr>
+                    {{/hasGlobalDiscount}}
+                    {{#useTax}}
+                    <tr>
+                        <td><strong>PPN {{taxRate}}% :</strong></td>
+                        <td class="text-right">Rp {{taxAmount}}</td>
+                    </tr>
+                    {{/useTax}}
+                    <tr style="background: {{themeColor}}; color: {{themeTextColor}};">
+                        <td><strong style="color: {{themeTextColor}};">TOTAL :</strong></td>
+                        <td class="text-right"><strong style="color: {{themeTextColor}};">Rp {{totalAmount}}</strong></td>
+                    </tr>
+                    {{#useDP}}
+                    <tr>
+                        <td><strong>DP ({{dpPercent}}%) :</strong></td>
+                        <td class="text-right">Rp {{dpAmount}}</td>
+                    </tr>
+                    {{/useDP}}
+                    {{#usePelunasan}}
+                    <tr>
+                        <td><strong>Pelunasan ({{pelunasanPercent}}%) :</strong></td>
+                        <td class="text-right">Rp {{pelunasanAmount}}</td>
+                    </tr>
+                    {{/usePelunasan}}
+                    {{#useDP}}
+                    {{^usePelunasan}}
+                    <tr style="background: #FFF3E0; color: {{themeColor}};">
+                        <td><strong style="color: {{themeColor}};">Sisa Pembayaran :</strong></td>
+                        <td class="text-right"><strong style="color: {{themeColor}};">Rp {{sisaBayar}}</strong></td>
+                    </tr>
+                    {{/usePelunasan}}
+                    {{/useDP}}
+                    {{#showGrandTotal}}
+                    <tr class="grand-total" style="background: {{themeColor}}; color: {{themeTextColor}};">
+                        <td style="padding: 14px 12px; font-size: 16px;"><strong style="color: {{themeTextColor}};">GRAND TOTAL :</strong></td>
+                        <td class="text-right" style="padding: 14px 12px; font-size: 16px;"><strong style="color: {{themeTextColor}};">Rp {{grandTotalAmount}}</strong></td>
+                    </tr>
+                    {{/showGrandTotal}}
+                </table>
+            </div>
+        </div>
+
+        {{#hasTerms}}
+        <div class="terms">
+            <h4>Terms of Requirements:</h4>
+            <ul>
+                {{#terms}}
+                <li>{{.}}</li>
+                {{/terms}}
+            </ul>
+        </div>
+        {{/hasTerms}}
+
+        {{#bankName}}
+        <div class="bank-info">
+            <p><strong>Pembayaran dapat ditransfer ke:</strong></p>
+            <p>Bank: <strong>{{bankName}}</strong><br>
+                A/N: <strong>{{bankAccountName}}</strong><br>
+                No. Rek: <strong>{{bankAccountNumber}}</strong>
+            </p>
+        </div>
+        {{/bankName}}
+
+        <div class="footer">
+            <div class="signature-block">
+                <p>Hormat Kami,</p>
+                <div class="stamp-area">
+                    {{#hasSignature}}
+                    <img src="{{signatureBase64}}" class="sig" alt="TTD" style="{{sigStyle}}">
+                    {{/hasSignature}}
+                    {{#hasStamp}}
+                    <img src="{{stampBase64}}" class="stamp" alt="Cap" style="{{stampStyle}}">
+                    {{/hasStamp}}
+                </div>
+                <div class="line">
+                    <strong>{{signerName}}</strong>
+                    {{#signerPosition}}<br><span
+                        style="font-size:11px;color:#666;">{{signerPosition}}</span>{{/signerPosition}}
+                </div>
+            </div>
+        </div>
+    </div>
+    {{#editMode}}
+    <script src="https://cdn.jsdelivr.net/npm/interactjs/dist/interact.min.js"></script>
+    <script>
+        const stampCfg = {{{stampCfgJson}}};
+        const sigCfg = {{{sigCfgJson}}};
+        function initTarget(el, cfg) { if (!el) return; el.setAttribute('data-x', cfg.x || 0); el.setAttribute('data-y', cfg.y || 0); el.setAttribute('data-scale', cfg.scale || 1); el.setAttribute('data-rotation', cfg.rotation || 0); el.setAttribute('data-opacity', cfg.opacity !== undefined ? cfg.opacity : 1); }
+        initTarget(document.querySelector('.stamp'), stampCfg);
+        initTarget(document.querySelector('.sig'), sigCfg);
+        interact('.stamp, .sig').draggable({ listeners: { start(event) { document.querySelectorAll('.stamp, .sig').forEach(el => el.classList.remove('active-select')); event.target.classList.add('active-select'); const targetType = event.target.classList.contains('stamp') ? 'stamp' : 'sig'; if (window.FlutterBridge) { window.FlutterBridge.postMessage(JSON.stringify({ action: 'select', target: targetType })); } }, move(event) { const target = event.target; const scaleFactor = (window.innerWidth && window.screen.width) ? (window.innerWidth / window.screen.width) : 1; const x = (parseFloat(target.getAttribute('data-x')) || 0) + (event.dx * scaleFactor); const y = (parseFloat(target.getAttribute('data-y')) || 0) + (event.dy * scaleFactor); const s = parseFloat(target.getAttribute('data-scale')) || 1; const r = parseFloat(target.getAttribute('data-rotation')) || 0; const o = parseFloat(target.getAttribute('data-opacity')) || 1; target.style.transform = `translate(${x}px, ${y}px) scale(${s}) rotate(${r}deg)`; target.style.opacity = o; target.setAttribute('data-x', x); target.setAttribute('data-y', y); }, end(event) { const target = event.target; const type = target.classList.contains('stamp') ? 'stamp' : 'sig'; const x = parseFloat(target.getAttribute('data-x')) || 0; const y = parseFloat(target.getAttribute('data-y')) || 0; if (window.FlutterBridge) { window.FlutterBridge.postMessage(JSON.stringify({ action: 'updatePos', target: type, x: x, y: y })); } } } }).on('tap', function (event) { document.querySelectorAll('.stamp, .sig').forEach(el => el.classList.remove('active-select')); event.currentTarget.classList.add('active-select'); const targetType = event.currentTarget.classList.contains('stamp') ? 'stamp' : 'sig'; if (window.FlutterBridge) { window.FlutterBridge.postMessage(JSON.stringify({ action: 'select', target: targetType })); } event.preventDefault(); });
+        window.updateVisual = function (type, param, value) { const target = document.querySelector('.' + type); if (!target) return; document.querySelectorAll('.stamp, .sig').forEach(el => el.classList.remove('active-select')); target.classList.add('active-select'); target.setAttribute('data-' + param, value); const x = parseFloat(target.getAttribute('data-x')) || 0; const y = parseFloat(target.getAttribute('data-y')) || 0; const s = parseFloat(target.getAttribute('data-scale')) || 1; const r = parseFloat(target.getAttribute('data-rotation')) || 0; const o = parseFloat(target.getAttribute('data-opacity')) || 1; target.style.transform = `translate(${x}px, ${y}px) scale(${s}) rotate(${r}deg)`; target.style.opacity = o; };
+    </script>
+    {{/editMode}}
+</body>
+
+</html>
