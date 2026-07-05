@@ -3,6 +3,19 @@ import 'dart:convert';
 /// Perataan teks (kiri / tengah / kanan) untuk kop surat & logo.
 enum AlignOpt { left, center, right }
 
+/// Gaya tampilan PDF Invoice.
+/// - [classic]: kop + tabel berwarna tema (blok hijau).
+/// - [clean]: minimalis, banyak ruang putih, warna tema dipakai sebagai aksen
+///   halus (garis tipis + kotak tagihan) — tidak mencolok.
+enum InvoiceStyle { classic, clean }
+
+extension InvoiceStyleX on InvoiceStyle {
+  String get label => switch (this) {
+        InvoiceStyle.classic => 'Klasik (berwarna)',
+        InvoiceStyle.clean => 'Minimalis (bersih)',
+      };
+}
+
 extension AlignOptX on AlignOpt {
   String get css => switch (this) {
         AlignOpt.left => 'left',
@@ -41,6 +54,9 @@ class CompanyProfile {
   AlignOpt nameAlign;
   AlignOpt infoAlign;
 
+  /// Gaya PDF invoice (klasik / minimalis).
+  InvoiceStyle invoiceStyle;
+
   double taxRate; // % PPN default
 
   List<String> defaultTerms;
@@ -69,6 +85,7 @@ class CompanyProfile {
     this.logoAlign = AlignOpt.left,
     this.nameAlign = AlignOpt.left,
     this.infoAlign = AlignOpt.left,
+    this.invoiceStyle = InvoiceStyle.clean,
     this.taxRate = 11.0,
     List<String>? defaultTerms,
     this.signatureDataUri,
@@ -98,6 +115,7 @@ class CompanyProfile {
         'logoAlign': logoAlign.index,
         'nameAlign': nameAlign.index,
         'infoAlign': infoAlign.index,
+        'invoiceStyle': invoiceStyle.index,
         'taxRate': taxRate,
         'defaultTerms': defaultTerms,
         'signatureDataUri': signatureDataUri,
@@ -122,6 +140,8 @@ class CompanyProfile {
         logoAlign: AlignOpt.values[(j['logoAlign'] ?? 0) as int],
         nameAlign: AlignOpt.values[(j['nameAlign'] ?? 0) as int],
         infoAlign: AlignOpt.values[(j['infoAlign'] ?? 0) as int],
+        invoiceStyle:
+            InvoiceStyle.values[(j['invoiceStyle'] ?? InvoiceStyle.clean.index) as int],
         taxRate: (j['taxRate'] ?? 11.0).toDouble(),
         defaultTerms: (j['defaultTerms'] as List?)?.cast<String>(),
         signatureDataUri: j['signatureDataUri'],

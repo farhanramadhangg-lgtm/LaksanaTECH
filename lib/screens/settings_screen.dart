@@ -203,6 +203,24 @@ class _SettingsScreenState extends State<SettingsScreen> {
               onTap: _pickColor,
             ),
           ]),
+          _section('Gaya Invoice', Icons.receipt_long, [
+            const Text(
+                'Pilih tampilan PDF untuk Invoice. Gaya Minimalis lebih bersih '
+                'dan profesional; warna tema dipakai sebagai aksen halus.',
+                style: TextStyle(fontSize: 12, color: Colors.black54)),
+            const SizedBox(height: 10),
+            for (final s in InvoiceStyle.values)
+              RadioListTile<InvoiceStyle>(
+                contentPadding: EdgeInsets.zero,
+                dense: true,
+                activeColor: AppColors.brand,
+                title: Text(s.label),
+                value: s,
+                groupValue: p.invoiceStyle,
+                onChanged: (v) =>
+                    setState(() => p.invoiceStyle = v ?? p.invoiceStyle),
+              ),
+          ]),
           _section('Informasi Bank', Icons.account_balance, [
             _field(_bankName, 'Nama Bank'),
             _field(_bankAccName, 'Atas Nama'),

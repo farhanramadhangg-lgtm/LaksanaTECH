@@ -17,9 +17,12 @@ Di-branding untuk **PT Laksana Teknik** — NIB 2709230046374.
 - 3 jenis dokumen: **Invoice**, **Penawaran**, **Surat Jalan**
 - **PDF dibuat native di aplikasi** (paket `pdf`, tanpa WebView Android) —
   hasil langsung tampil di viewer dalam aplikasi dengan tombol cetak & bagikan
+- **2 gaya Invoice**: *Minimalis (bersih)* — tampilan profesional & lapang,
+  warna tema dipakai sebagai aksen halus — dan *Klasik (berwarna)*; bisa
+  dipilih di Pengaturan
 - Kop surat + **logo** (posisi kiri/tengah/kanan, bisa diganti dari galeri
   lewat Pengaturan, bisa reset ke logo bawaan)
-- **Tema warna** dokumen dapat diubah
+- **Tema warna** dokumen dapat diubah (dipakai halus, tidak mencolok)
 - Daftar barang: qty, satuan, harga, diskon per baris + deskripsi
 - **Diskon global, PPN, DP, Pelunasan, Sisa Pembayaran, Grand Total**
 - **Terbilang** otomatis (Bahasa Indonesia)

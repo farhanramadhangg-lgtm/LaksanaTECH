@@ -111,12 +111,18 @@ class _DocPdf {
 
   Future<Uint8List> build() async {
     final doc = pw.Document();
+    final clean =
+        d.docType == DocType.invoice && c.invoiceStyle == InvoiceStyle.clean;
     doc.addPage(
       pw.MultiPage(
         pageFormat: PdfPageFormat.a4,
-        margin: const pw.EdgeInsets.all(15 * PdfPageFormat.mm),
+        margin: clean
+            ? const pw.EdgeInsets.fromLTRB(
+                18 * PdfPageFormat.mm, 16 * PdfPageFormat.mm,
+                18 * PdfPageFormat.mm, 16 * PdfPageFormat.mm)
+            : const pw.EdgeInsets.all(15 * PdfPageFormat.mm),
         theme: pw.ThemeData(defaultTextStyle: base),
-        build: (_) => [
+        build: (_) => clean ? _cleanInvoice() : [
           _header(),
           if (!d.titleInHeader) _titleBlock(below: true),
           _metaRow(),
@@ -161,6 +167,439 @@ class _DocPdf {
       ),
     );
     return doc.save();
+  }
+
+  // ============================================================
+  //  GAYA MINIMALIS (clean) — meniru contoh invoice profesional
+  // ============================================================
+
+  static const _cleanInk = PdfColor.fromInt(0xFF2B2B2B);
+  static const _cleanGray = PdfColor.fromInt(0xFF8A8A8A);
+  static const _cleanBand = PdfColor.fromInt(0xFFF2F3F4);
+  static const _cleanLine = PdfColor.fromInt(0xFFE3E5E7);
+
+  /// Warna tema dicerahkan menuju putih (aksen halus, tidak mencolok).
+  PdfColor _tint(PdfColor col, double t) => PdfColor(
+        col.red + (1 - col.red) * t,
+        col.green + (1 - col.green) * t,
+        col.blue + (1 - col.blue) * t,
+      );
+
+  /// "Rp2.080.000,00"
+  String _rp2(num v) => 'Rp${rupiah(v)},00';
+
+  pw.TextStyle get _cBase =>
+      pw.TextStyle(fontSize: _px(12.5), color: _cleanInk);
+  pw.TextStyle get _cSmall =>
+      pw.TextStyle(fontSize: _px(11.5), color: _cleanInk);
+
+  List<pw.Widget> _cleanInvoice() {
+    return [
+      _cleanHeader(),
+      pw.SizedBox(height: _px(6)),
+      pw.Container(height: _px(2), color: theme),
+      pw.SizedBox(height: _px(14)),
+      _cleanKepada(),
+      pw.SizedBox(height: _px(18)),
+      _cleanItems(),
+      pw.SizedBox(height: _px(16)),
+      _cleanTotals(),
+      pw.SizedBox(height: _px(10)),
+      _cleanPayable(),
+      pw.SizedBox(height: _px(22)),
+      _cleanNotes(),
+      pw.SizedBox(height: _px(26)),
+      _cleanAgreement(),
+      pw.SizedBox(height: _px(34)),
+      _cleanSignatures(),
+    ];
+  }
+
+  pw.Widget _cleanHeader() {
+    final infoLines = <String>[
+      if (c.address.trim().isNotEmpty) c.address.trim(),
+      if (c.phone.trim().isNotEmpty) c.phone.trim(),
+    ];
+    final right = pw.Column(
+      crossAxisAlignment: pw.CrossAxisAlignment.end,
+      children: [
+        pw.Text('Invoice',
+            style: pw.TextStyle(
+                fontSize: _px(26),
+                color: _cleanInk,
+                fontWeight: pw.FontWeight.bold)),
+        pw.SizedBox(height: _px(6)),
+        pw.Text(c.companyName,
+            textAlign: pw.TextAlign.right,
+            style: pw.TextStyle(
+                fontSize: _px(13), fontWeight: pw.FontWeight.bold)),
+        if (c.email.trim().isNotEmpty)
+          pw.Text(c.email.trim(),
+              style: pw.TextStyle(
+                  fontSize: _px(11),
+                  color: _cleanGray,
+                  fontStyle: pw.FontStyle.italic)),
+        if (infoLines.isNotEmpty) pw.SizedBox(height: _px(8)),
+        for (final line in infoLines)
+          pw.Text(line,
+              textAlign: pw.TextAlign.right,
+              style: pw.TextStyle(fontSize: _px(11), color: _cleanGray)),
+      ],
+    );
+
+    return pw.Row(
+      crossAxisAlignment: pw.CrossAxisAlignment.start,
+      children: [
+        if (c.useKop && c.useLogo && logo != null)
+          pw.Container(
+            constraints:
+                pw.BoxConstraints(maxHeight: _px(90), maxWidth: _px(150)),
+            child: pw.Image(logo!, fit: pw.BoxFit.contain),
+          ),
+        pw.Expanded(child: pw.SizedBox()),
+        right,
+      ],
+    );
+  }
+
+  pw.Widget _cleanKepada() {
+    final hasCompany = d.clientCompany.trim().isNotEmpty;
+    final clientName = d.clientName.trim();
+    final left = pw.Column(
+      crossAxisAlignment: pw.CrossAxisAlignment.start,
+      children: [
+        pw.Text('Kepada',
+            style: pw.TextStyle(
+                fontSize: _px(12), fontWeight: pw.FontWeight.bold)),
+        pw.SizedBox(height: _px(3)),
+        if (hasCompany)
+          pw.Text(d.clientCompany.trim(), style: _cSmall),
+        if (clientName.isNotEmpty)
+          pw.Text('${c.upPrefix}. $clientName',
+              style: _cSmall.copyWith(color: _cleanGray)),
+        if (d.clientAddress.trim().isNotEmpty)
+          pw.Text(d.clientAddress.trim().replaceAll('\n', ', '),
+              style: _cSmall.copyWith(color: _cleanGray)),
+        if (d.clientPhone.trim().isNotEmpty)
+          pw.Text(d.clientPhone.trim(),
+              style: _cSmall.copyWith(color: _cleanGray)),
+      ],
+    );
+
+    pw.Widget metaRow(String label, String value, {bool boldValue = false}) {
+      return pw.Padding(
+        padding: pw.EdgeInsets.only(bottom: _px(2)),
+        child: pw.Row(
+          mainAxisAlignment: pw.MainAxisAlignment.end,
+          crossAxisAlignment: pw.CrossAxisAlignment.start,
+          children: [
+            pw.Text(label,
+                style: pw.TextStyle(
+                    fontSize: _px(11.5), fontWeight: pw.FontWeight.bold)),
+            pw.SizedBox(width: _px(14)),
+            pw.SizedBox(
+              width: _px(120),
+              child: pw.Text(value,
+                  textAlign: pw.TextAlign.right,
+                  style: pw.TextStyle(
+                      fontSize: _px(11.5),
+                      color: boldValue ? _cleanInk : _cleanGray,
+                      fontWeight: boldValue
+                          ? pw.FontWeight.bold
+                          : pw.FontWeight.normal)),
+            ),
+          ],
+        ),
+      );
+    }
+
+    final right = pw.Column(
+      crossAxisAlignment: pw.CrossAxisAlignment.end,
+      children: [
+        metaRow('Nomor',
+            d.docNumber.trim().isEmpty ? '-' : d.docNumber.trim(),
+            boldValue: true),
+        metaRow('Tanggal', tanggalIndo(d.date)),
+        if (d.poRef.trim().isNotEmpty) metaRow('No. PO', d.poRef.trim()),
+      ],
+    );
+
+    return pw.Container(
+      color: _cleanBand,
+      padding: pw.EdgeInsets.symmetric(horizontal: _px(16), vertical: _px(14)),
+      child: pw.Row(
+        crossAxisAlignment: pw.CrossAxisAlignment.start,
+        children: [
+          pw.Expanded(child: left),
+          pw.SizedBox(width: _px(12)),
+          right,
+        ],
+      ),
+    );
+  }
+
+  // lebar kolom tabel (pt) — kolom Barang mengisi sisa via Expanded
+  static final _cwQty = _px(55);
+  static final _cwHarga = _px(120);
+  static final _cwJumlah = _px(130);
+
+  pw.Widget _cleanItems() {
+    pw.Widget headCell(String t, pw.TextAlign a, double? w) {
+      final txt = pw.Text(t,
+          textAlign: a,
+          style: pw.TextStyle(
+              fontSize: _px(11.5),
+              fontWeight: pw.FontWeight.bold,
+              color: _cleanInk));
+      return w == null ? pw.Expanded(child: txt) : pw.SizedBox(width: w, child: txt);
+    }
+
+    final header = pw.Padding(
+      padding: pw.EdgeInsets.only(bottom: _px(8)),
+      child: pw.Row(children: [
+        headCell('Barang', pw.TextAlign.left, null),
+        headCell('Qty', pw.TextAlign.center, _cwQty),
+        headCell('Harga', pw.TextAlign.right, _cwHarga),
+        headCell('Jumlah', pw.TextAlign.right, _cwJumlah),
+      ]),
+    );
+
+    final items = _visibleItems;
+    final rows = <pw.Widget>[];
+    for (final it in items) {
+      rows.add(pw.Padding(
+        padding: pw.EdgeInsets.symmetric(vertical: _px(7)),
+        child: pw.Row(
+          crossAxisAlignment: pw.CrossAxisAlignment.start,
+          children: [
+            pw.Expanded(
+              child: pw.Column(
+                crossAxisAlignment: pw.CrossAxisAlignment.start,
+                children: [
+                  pw.Text(it.name,
+                      style: _cSmall.copyWith(fontWeight: pw.FontWeight.bold)),
+                  if (it.description.trim().isNotEmpty)
+                    pw.Text(it.description.trim(),
+                        style: pw.TextStyle(
+                            fontSize: _px(10), color: _cleanGray)),
+                ],
+              ),
+            ),
+            pw.SizedBox(
+                width: _cwQty,
+                child: pw.Text(angka(it.quantity),
+                    textAlign: pw.TextAlign.center, style: _cSmall)),
+            pw.SizedBox(
+                width: _cwHarga,
+                child: pw.Text(_rp2(it.price),
+                    textAlign: pw.TextAlign.right, style: _cSmall)),
+            pw.SizedBox(
+                width: _cwJumlah,
+                child: pw.Text(_rp2(it.lineTotal),
+                    textAlign: pw.TextAlign.right, style: _cSmall)),
+          ],
+        ),
+      ));
+      rows.add(pw.Container(height: 0.7, color: _cleanLine));
+    }
+
+    return pw.Column(
+      crossAxisAlignment: pw.CrossAxisAlignment.stretch,
+      children: [
+        header,
+        pw.Container(height: _px(1.2), color: theme),
+        ...rows,
+      ],
+    );
+  }
+
+  pw.Widget _cleanTotals() {
+    pw.Widget line(String label, String value,
+        {bool bold = false, PdfColor? valueColor}) {
+      return pw.Padding(
+        padding: pw.EdgeInsets.only(bottom: _px(5)),
+        child: pw.Row(
+          mainAxisAlignment: pw.MainAxisAlignment.end,
+          children: [
+            pw.Text(label,
+                style: pw.TextStyle(
+                    fontSize: _px(12),
+                    color: _cleanInk,
+                    fontWeight: bold ? pw.FontWeight.bold : pw.FontWeight.normal)),
+            pw.SizedBox(width: _px(30)),
+            pw.SizedBox(
+              width: _cwJumlah,
+              child: pw.Text(value,
+                  textAlign: pw.TextAlign.right,
+                  style: pw.TextStyle(
+                      fontSize: _px(12),
+                      color: valueColor ?? _cleanInk,
+                      fontWeight:
+                          bold ? pw.FontWeight.bold : pw.FontWeight.normal)),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return pw.Row(
+      mainAxisAlignment: pw.MainAxisAlignment.end,
+      children: [
+        pw.SizedBox(
+          width: _px(300),
+          child: pw.Column(
+            crossAxisAlignment: pw.CrossAxisAlignment.end,
+            children: [
+              line('Subtotal', _rp2(d.subtotal)),
+              line('Discount',
+                  d.globalDiscount > 0 ? '- ${_rp2(d.globalDiscount)}' : '0,00'),
+              if (d.useTax)
+                line('PPN ${angka(d.taxRate)}%', _rp2(d.taxAmount)),
+              pw.Container(
+                width: _px(230),
+                margin: pw.EdgeInsets.symmetric(vertical: _px(4)),
+                height: 0.7,
+                color: _cleanLine,
+              ),
+              line('Total', _rp2(d.totalAmount), bold: true),
+              if (d.useDP)
+                line('DP (${angka(d.dpPercent)}%)', _rp2(d.dpAmount)),
+              if (d.useDP && !d.usePelunasan)
+                line('Sisa', _rp2(d.sisaBayar),
+                    bold: true, valueColor: theme),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  pw.Widget _cleanPayable() {
+    final due =
+        (d.useDP && !d.usePelunasan) ? d.sisaBayar : d.totalAmount;
+    return pw.Row(
+      mainAxisAlignment: pw.MainAxisAlignment.end,
+      children: [
+        pw.Container(
+          width: _px(300),
+          padding:
+              pw.EdgeInsets.symmetric(horizontal: _px(16), vertical: _px(12)),
+          decoration: pw.BoxDecoration(
+            color: _tint(theme, 0.90),
+            border: pw.Border(left: pw.BorderSide(color: theme, width: _px(3))),
+          ),
+          child: pw.Column(
+            crossAxisAlignment: pw.CrossAxisAlignment.start,
+            children: [
+              pw.Text('Jumlah yang Harus Dibayar',
+                  style: pw.TextStyle(fontSize: _px(11.5), color: _cleanGray)),
+              pw.SizedBox(height: _px(4)),
+              pw.Text('Rp ${rupiah(due)}',
+                  style: pw.TextStyle(
+                      fontSize: _px(22),
+                      color: theme,
+                      fontWeight: pw.FontWeight.bold)),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  pw.Widget _cleanNotes() {
+    final lines = <String>[];
+    if (d.includeBank && c.bankName.trim().isNotEmpty) {
+      final parts = <String>['Pembayaran ditransfer ke ${c.bankName.trim()}'];
+      if (c.bankAccountNumber.trim().isNotEmpty) {
+        parts.add('No. Rek ${c.bankAccountNumber.trim()}');
+      }
+      if (c.bankAccountName.trim().isNotEmpty) {
+        parts.add('a.n. ${c.bankAccountName.trim()}');
+      }
+      lines.add(parts.join(' '));
+    }
+    lines.addAll(d.terms.where((e) => e.trim().isNotEmpty).map((e) => e.trim()));
+    if (lines.isEmpty) return pw.SizedBox();
+
+    return pw.Column(
+      crossAxisAlignment: pw.CrossAxisAlignment.start,
+      children: [
+        pw.Text('Catatan :',
+            style: pw.TextStyle(fontSize: _px(13), color: _cleanInk)),
+        pw.SizedBox(height: _px(4)),
+        for (final l in lines)
+          pw.Padding(
+            padding: pw.EdgeInsets.only(bottom: _px(2)),
+            child: pw.Text(l,
+                style: pw.TextStyle(fontSize: _px(11), color: _cleanGray)),
+          ),
+      ],
+    );
+  }
+
+  pw.Widget _cleanAgreement() {
+    return pw.Text(
+      'Dengan menandatangani dokumen ini, pelanggan setuju dengan layanan dan '
+      'persyaratan yang tercantum dalam dokumen ini.',
+      style: pw.TextStyle(fontSize: _px(10.5), color: _cleanGray),
+    );
+  }
+
+  pw.Widget _cleanSignatures() {
+    final signer = c.signerName.trim().isEmpty
+        ? c.companyName.trim()
+        : c.signerName.trim();
+    final client = d.clientCompany.trim().isNotEmpty
+        ? d.clientCompany.trim()
+        : (d.clientName.trim().isNotEmpty ? d.clientName.trim() : '(..............)');
+
+    // area tanda tangan/stempel penerbit (kiri)
+    final issuerArea = _stampArea();
+
+    pw.Widget column({
+      required String heading,
+      required pw.Widget area,
+      required pw.Widget bottom,
+    }) {
+      return pw.Expanded(
+        child: pw.Column(
+          crossAxisAlignment: pw.CrossAxisAlignment.center,
+          children: [
+            pw.Text(heading,
+                textAlign: pw.TextAlign.center,
+                style:
+                    _cSmall.copyWith(fontWeight: pw.FontWeight.bold)),
+            area,
+            pw.Container(
+              width: _px(170),
+              height: 0.8,
+              color: _cleanLine,
+            ),
+            pw.SizedBox(height: _px(4)),
+            bottom,
+          ],
+        ),
+      );
+    }
+
+    return pw.Row(
+      crossAxisAlignment: pw.CrossAxisAlignment.start,
+      children: [
+        column(
+          heading: signer,
+          area: issuerArea,
+          bottom: pw.Text(tanggalIndo(d.date),
+              style: pw.TextStyle(fontSize: _px(10.5), color: _cleanGray)),
+        ),
+        pw.SizedBox(width: _px(30)),
+        column(
+          heading: client,
+          area: pw.SizedBox(height: 66 + 2 * _px(10)),
+          bottom: pw.Text('(        /        /        )',
+              style: pw.TextStyle(fontSize: _px(10.5), color: _cleanGray)),
+        ),
+      ],
+    );
   }
 
   // ---------- header / kop ----------
