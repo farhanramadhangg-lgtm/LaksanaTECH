@@ -106,6 +106,30 @@ Setelah itu, kembalikan branding bila perlu:
 
 ---
 
+## Versi Web (Netlify)
+
+Selain APK Android, aplikasi ini bisa dijalankan di **browser** dan di-hosting
+di Netlify — rekan cukup buka link, tanpa install.
+
+Build web:
+
+```bash
+flutter build web --release
+# hasil static site: build/web/
+```
+
+Deploy ke Netlify (pilih salah satu):
+
+- **Drag & drop**: buka https://app.netlify.com → seret folder `build/web`.
+- **CLI**: `netlify deploy --prod --dir=build/web`
+- **Continuous deploy dari GitHub**: hubungkan repo ini di Netlify. Konfigurasi
+  build sudah ada di [`netlify.toml`](netlify.toml) (mengunduh Flutter lalu
+  `flutter build web`, publish `build/web`, dengan SPA redirect).
+
+> Catatan: pengaturan **posisi tanda tangan/stempel dengan geser** hanya di
+> aplikasi Android. Di web, preview langsung menampilkan PDF final (tetap bisa
+> cetak & unduh); tanda tangan/stempel memakai posisi default.
+
 ## Ubah data perusahaan
 
 Semua identitas diisi lewat menu **Pengaturan** di aplikasi (ikon gerigi di

@@ -27,3 +27,9 @@ key.properties
 Thumbs.db
 
 *.bak
+
+# Local Netlify folder
+.netlify
+
+# Local preview config
+.claude/

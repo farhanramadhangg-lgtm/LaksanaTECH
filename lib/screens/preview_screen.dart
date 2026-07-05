@@ -1,5 +1,7 @@
 import 'dart:convert';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:printing/printing.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 import '../models/company_profile.dart';
@@ -26,7 +28,7 @@ class PreviewScreen extends StatefulWidget {
 class _PreviewScreenState extends State<PreviewScreen> {
   final _templates = TemplateService();
   final _pdf = PdfService();
-  late final WebViewController _controller;
+  WebViewController? _controller;
 
   bool _loading = true;
   bool _exporting = false;
@@ -36,7 +38,9 @@ class _PreviewScreenState extends State<PreviewScreen> {
 
   bool get _hasSig => d.includeSignature && widget.profile.signatureDataUri != null;
   bool get _hasStamp => d.includeStamp && widget.profile.stampDataUri != null;
-  bool get _hasAdjustable => _hasSig || _hasStamp;
+  // Pengaturan posisi tanda tangan/stempel hanya tersedia di aplikasi
+  // (WebView) — di web kita tampilkan preview PDF native.
+  bool get _hasAdjustable => !kIsWeb && (_hasSig || _hasStamp);
 
   AssetTransform get _current =>
       _selected == 'stamp' ? d.stampTransform : d.sigTransform;
@@ -44,6 +48,10 @@ class _PreviewScreenState extends State<PreviewScreen> {
   @override
   void initState() {
     super.initState();
+    if (kIsWeb) {
+      _loading = false;
+      return;
+    }
     _controller = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
       ..setBackgroundColor(Colors.white)
@@ -57,8 +65,10 @@ class _PreviewScreenState extends State<PreviewScreen> {
   }
 
   Future<void> _reload() async {
+    final c = _controller;
+    if (c == null) return;
     final html = await _templates.render(widget.profile, d, editMode: true);
-    await _controller.loadHtmlString(html);
+    await c.loadHtmlString(html);
   }
 
   void _onBridge(JavaScriptMessage message) {
@@ -91,7 +101,7 @@ class _PreviewScreenState extends State<PreviewScreen> {
         t.opacity = value;
         break;
     }
-    _controller.runJavaScript("updateVisual('$_selected','$param',$value)");
+    _controller?.runJavaScript("updateVisual('$_selected','$param',$value)");
     setState(() {});
   }
 
@@ -157,7 +167,7 @@ class _PreviewScreenState extends State<PreviewScreen> {
               Expanded(
                 child: Container(
                   color: const Color(0xFFE8ECE8),
-                  child: WebViewWidget(controller: _controller),
+                  child: kIsWeb ? _webPreview() : _mobilePreview(),
                 ),
               ),
               if (_hasAdjustable) _adjustPanel(),
@@ -185,6 +195,28 @@ class _PreviewScreenState extends State<PreviewScreen> {
             ),
         ],
       ),
+    );
+  }
+
+  Widget _mobilePreview() {
+    final c = _controller;
+    if (c == null) return const SizedBox();
+    return WebViewWidget(controller: c);
+  }
+
+  /// Di web: preview PDF native langsung (WebView tidak tersedia di browser).
+  Widget _webPreview() {
+    return PdfPreview(
+      build: (_) => _pdf.buildPdf(widget.profile, d),
+      canChangePageFormat: false,
+      canChangeOrientation: false,
+      canDebug: false,
+      allowPrinting: true,
+      allowSharing: true,
+      pdfFileName: _fileName(),
+      previewPageMargin: const EdgeInsets.all(12),
+      scrollViewDecoration: const BoxDecoration(color: Color(0xFFE8ECE8)),
+      loadingWidget: const Center(child: CircularProgressIndicator()),
     );
   }
 

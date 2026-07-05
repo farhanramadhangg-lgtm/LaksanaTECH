@@ -1,0 +1,32 @@
+# Konfigurasi Netlify untuk aplikasi Laksana Teknik (Flutter Web).
+#
+# Dua cara pakai:
+# 1) Deploy folder hasil build (paling mudah):
+#    Build lokal:  flutter build web --release
+#    Lalu deploy folder  build/web  (drag & drop di app.netlify.com,
+#    atau: netlify deploy --prod --dir=build/web)
+#
+# 2) Continuous deploy dari GitHub: Netlify akan menjalankan perintah di
+#    bawah ini (mengunduh Flutter lalu build). Set "Publish directory" =
+#    build/web pada dashboard Netlify jika perlu.
+
+[build]
+  publish = "build/web"
+  command = """
+    if [ ! -d "$HOME/flutter" ]; then
+      git clone https://github.com/flutter/flutter.git -b stable --depth 1 "$HOME/flutter";
+    fi
+    export PATH="$HOME/flutter/bin:$PATH"
+    flutter config --enable-web
+    flutter pub get
+    flutter build web --release
+  """
+
+# SPA fallback — semua rute diarahkan ke index.html
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+[build.environment]
+  FLUTTER_VERSION = "stable"
